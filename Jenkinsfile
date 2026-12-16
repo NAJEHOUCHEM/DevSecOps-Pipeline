@@ -28,21 +28,21 @@ pipeline {
             }
         }
 
-        stage('SonarQube Analysis') {
+        stage('Test SonarScanner') {
             steps {
                 script {
-                    def scannerHome = tool 'SonarScanner-Local'
+                    def scannerHome = tool(
+                        name: 'SonarScanner-Local',
+                        type: 'hudson.plugins.sonar.SonarRunnerInstallation'
+                    )
 
-                    withSonarQubeEnv('SonarQube-Local') {
-                        sh """
-                            "\${scannerHome}/bin/sonar-scanner" \
-                            -Dsonar.projectKey=DevSecOps-Pipeline \
-                            -Dsonar.projectName=DevSecOps-Pipeline \
-                            -Dsonar.sources=src \
-                            -Dsonar.sourceEncoding=UTF-8 \
-                            -Dsonar.exclusions=**/node_modules/**,**/build/**
-                        """
-                    }
+                    echo "Scanner Home = ${scannerHome}"
+
+                    sh """
+                        ls -la "${scannerHome}"
+                        ls -la "${scannerHome}/bin"
+                        "${scannerHome}/bin/sonar-scanner" --version
+                    """
                 }
             }
         }
