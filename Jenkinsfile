@@ -28,7 +28,8 @@ pipeline {
             }
         }
 
-        stage('Test SonarScanner') {
+        
+        stage('SonarQube Analysis') {
             steps {
                 script {
                     def scannerHome = tool(
@@ -36,17 +37,27 @@ pipeline {
                         type: 'hudson.plugins.sonar.SonarRunnerInstallation'
                     )
 
-                    echo "Scanner Home = ${scannerHome}"
-
-                    sh """
-                        ls -la "${scannerHome}"
-                        ls -la "${scannerHome}/bin"
-                        "${scannerHome}/bin/sonar-scanner" --version
-                    """
+                    withSonarQubeEnv('SonarQube-Local') {
+                        sh """
+                            "${scannerHome}/bin/sonar-scanner" \
+                            -Dsonar.projectKey=DevSecOps-Pipeline \
+                            -Dsonar.projectName=DevSecOps-Pipeline \
+                            -Dsonar.projectVersion=1.0 \
+                            -Dsonar.sources=src \
+                            -Dsonar.sourceEncoding=UTF-8 \
+                            -Dsonar.exclusions=**/node_modules/**,**/build/**,**/dist/**
+                        """
+                    }
                 }
             }
         }
-
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+                }
+            }
+        }
         stage('Quality Gate') {
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
