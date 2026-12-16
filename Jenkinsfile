@@ -27,7 +27,24 @@ pipeline {
                 sh 'CI=false npm run build'
             }
         }
-
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    trivy fs \
+                      --scanners vuln,misconfig,secret \
+                      --severity HIGH,CRITICAL \
+                      --format table \
+                      .
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-report.json',
+                             allowEmptyArchive: true
+                }
+            }
+        }
+        }
         
         stage('SonarQube Analysis') {
             steps {
