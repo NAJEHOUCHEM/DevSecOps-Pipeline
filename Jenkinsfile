@@ -36,7 +36,6 @@ pipeline {
                         name: 'SonarScanner-Local',
                         type: 'hudson.plugins.sonar.SonarRunnerInstallation'
                     )
-
                     withSonarQubeEnv('SonarQube-Local') {
                         sh """
                             "${scannerHome}/bin/sonar-scanner" \
@@ -54,7 +53,7 @@ pipeline {
         stage('Quality Gate') {
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
-                waitForQualityGate abortPipeline: true
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }
