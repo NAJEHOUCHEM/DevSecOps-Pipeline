@@ -4,7 +4,7 @@ pipeline {
 
     tools {
         // Le nom doit correspondre à votre installation Jenkins
-        nodejs 'NodeJS16'
+        nodejs 'nodejs16'
     }
 
     stages {
