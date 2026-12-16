@@ -3,7 +3,6 @@ pipeline {
     agent any
 
     tools {
-        // Le nom doit correspondre à votre installation Jenkins
         nodejs 'nodejs16'
     }
 
@@ -27,25 +26,29 @@ pipeline {
                 sh 'CI=false npm run build'
             }
         }
+
         stage('Trivy Security Scan') {
             steps {
+                echo 'Starting Trivy security scan...'
+
                 sh '''
                     trivy fs \
                       --scanners vuln,misconfig,secret \
                       --severity HIGH,CRITICAL \
-                      --format table \
+                      --format json \
+                      --output trivy-report.json \
                       .
                 '''
             }
+
             post {
                 always {
                     archiveArtifacts artifacts: 'trivy-report.json',
-                             allowEmptyArchive: true
+                                     allowEmptyArchive: true
                 }
             }
         }
-        }
-        
+
         stage('SonarQube Analysis') {
             steps {
                 script {
@@ -53,6 +56,7 @@ pipeline {
                         name: 'SonarScanner-Local',
                         type: 'hudson.plugins.sonar.SonarRunnerInstallation'
                     )
+
                     withSonarQubeEnv('SonarQube-Local') {
                         sh """
                             "${scannerHome}/bin/sonar-scanner" \
@@ -67,6 +71,7 @@ pipeline {
                 }
             }
         }
+
         stage('Quality Gate') {
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
