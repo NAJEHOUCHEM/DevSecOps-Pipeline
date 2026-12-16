@@ -30,12 +30,12 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube-Local') {
-                    script {
-                        def scannerHome = tool 'SonarScanner-Local'
+                script {
+                    def scannerHome = tool 'SonarScanner-Local'
 
+                    withSonarQubeEnv('SonarQube-Local') {
                         sh """
-                            \${scannerHome}/bin/sonar-scanner \
+                            "\${scannerHome}/bin/sonar-scanner" \
                             -Dsonar.projectKey=DevSecOps-Pipeline \
                             -Dsonar.projectName=DevSecOps-Pipeline \
                             -Dsonar.sources=src \
