@@ -33,7 +33,14 @@ pipeline {
 
                 sh '''
                     mkdir -p "$npm_config_cache"
-                    npm ci --prefer-offline --no-audit --no-fund
+                    npm ci \
+                      --prefer-offline \
+                      --no-audit \
+                      --no-fund \
+                      --fetch-retries=5 \
+                      --fetch-retry-mintimeout=20000 \
+                      --fetch-retry-maxtimeout=120000 \
+                      --fetch-timeout=300000
                 '''
             }
         }
